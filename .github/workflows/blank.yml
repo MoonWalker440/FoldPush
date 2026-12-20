@@ -20,11 +20,40 @@ jobs:
         with:
           gradle-version: 8.9
 
+      # Works both ways: project files at the repo root, or just a PushHub.zip uploaded to the repo.
+      - name: Locate project (unzip PushHub.zip if needed)
+        run: |
+          if [ -f settings.gradle.kts ]; then
+            echo "PROJECT_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          else
+            ZIP=$(find . -maxdepth 2 -iname 'PushHub*.zip' | head -n 1)
+            if [ -z "$ZIP" ]; then
+              echo "No settings.gradle.kts and no PushHub zip found in the repo" >&2
+              exit 1
+            fi
+            echo "Unzipping $ZIP"
+            mkdir -p "$RUNNER_TEMP/src"
+            unzip -q "$ZIP" -d "$RUNNER_TEMP/src"
+            SETTINGS=$(find "$RUNNER_TEMP/src" -name settings.gradle.kts | head -n 1)
+            if [ -z "$SETTINGS" ]; then
+              echo "settings.gradle.kts not found inside the zip" >&2
+              exit 1
+            fi
+            echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
+          fi
+
       - name: Build debug APK
+        working-directory: ${{ env.PROJECT_DIR }}
         run: gradle assembleDebug --no-daemon
+
+      - name: Collect APK
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/out/"
+          ls -la "$GITHUB_WORKSPACE/out"
 
       - uses: actions/upload-artifact@v4
         with:
           name: PushHub-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: out/*.apk
           if-no-files-found: error
