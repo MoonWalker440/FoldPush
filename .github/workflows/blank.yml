@@ -42,18 +42,28 @@ jobs:
             echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
           fi
 
-      - name: Build debug APK
+      - name: Build release and debug APKs
         working-directory: ${{ env.PROJECT_DIR }}
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease assembleDebug --no-daemon
 
       - name: Collect APK
         run: |
           mkdir -p "$GITHUB_WORKSPACE/out"
-          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/out/"
-          ls -la "$GITHUB_WORKSPACE/out"
+          mkdir -p "$GITHUB_WORKSPACE/out/release" "$GITHUB_WORKSPACE/out/debug"
+          cp "$PROJECT_DIR"/app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/out/release/"
+          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/out/debug/"
+          ls -la "$GITHUB_WORKSPACE/out/release" "$GITHUB_WORKSPACE/out/debug"
 
+      # Smoothest build. Install this one.
       - uses: actions/upload-artifact@v4
         with:
-          name: PushHub-debug-apk
-          path: out/*.apk
+          name: FoldPush-release-apk
+          path: out/release/*.apk
+          if-no-files-found: error
+
+      # Fallback with the same signing key, in case the minified build ever misbehaves.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FoldPush-debug-apk
+          path: out/debug/*.apk
           if-no-files-found: error
