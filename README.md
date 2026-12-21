@@ -2,8 +2,6 @@
 
 A **GitHub client for Android**, built with Kotlin, Jetpack Compose and Material 3. Its headline feature is uploading many files, ZIPs or whole folders as **one commit** 🚀. It can also hand work to **AI agents** 🤖 (Claude, Codex, Cursor, OpenCode) running on your own CloudCLI server.
 
-> 🔑 **Package id:** `com.krish.pushhub` (unchanged, so new builds install over old ones). Always sign with `app/pushhub-release.jks`.
-
 ---
 
 ## ✨ Features
@@ -50,6 +48,19 @@ FoldPush talks to [CloudCLI / claudecodeui](https://github.com/siteboon/claudeco
 
 > ⚠️ The address must be **`https://...`**. The only plain `http://` allowed is `http://localhost` for a server on the same phone. To reach a home computer safely, use a tunnel that gives you https (**Tailscale Serve** or **Cloudflare Tunnel**).
 
+### 🔐 Where the AI keys come from
+
+FoldPush itself needs only the **CloudCLI API key** from step 2. Each AI signs in **on the server**, not in the app:
+
+| AI | How to sign in on the server |
+|---|---|
+| 🟠 **Claude** | Run `claude` and log in with your Claude account, or use an API key from **https://console.anthropic.com** |
+| 🟢 **Codex** | Run `codex login` (ChatGPT account), or use an API key from **https://platform.openai.com/api-keys** |
+| 🔵 **Cursor** | Run `cursor-agent login` with your Cursor account |
+| ⚪ **OpenCode** | Run `opencode auth login` and add the provider key you want to use |
+
+Check each tool's own docs for the latest steps, since the CLIs change often. CloudCLI's web page also shows each provider's sign-in status.
+
 The repository box takes `owner/name` (the server clones it) or a folder on the server starting with `/`. Turn on **Send my GitHub token** in the AI settings if the repo is private and the server has no GitHub token of its own.
 
 ---
@@ -60,7 +71,20 @@ Push this project to GitHub and run the workflow in `.github/workflows`. It buil
 - ✅ a **minified release APK** (smooth, recommended)
 - 🧰 a **debug APK** with the same signing key, as a fallback
 
-🔑 Create a **classic** personal access token with these scopes: `repo`, `workflow`, `notifications`, `read:org`, `user`, `gist` (add `delete_repo` to delete repositories).
+### 🔑 Getting your GitHub token (classic)
+
+FoldPush signs in with a **classic personal access token** (fine-grained tokens don't support notifications).
+
+1. 🌐 Open **https://github.com/settings/tokens** (or GitHub → your profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Tokens (classic)**).
+2. ➕ Tap **Generate new token** → **Generate new token (classic)**.
+3. 📝 Give it a name (for example `FoldPush`) and choose an expiry.
+4. ✅ Tick these scopes: **`repo`**, **`workflow`**, **`notifications`**, **`read:org`**, **`user`**, **`gist`**. Also tick **`delete_repo`** only if you want to delete repositories from the app.
+5. 📋 Tap **Generate token** and **copy it right away**, because GitHub shows it only once.
+6. 📲 Paste it into FoldPush on the sign-in screen.
+
+> ⚠️ Treat the token like a password. FoldPush stores it **encrypted** on your phone and only sends it to GitHub.
+
+---
 
 ---
 
@@ -70,6 +94,13 @@ Push this project to GitHub and run the workflow in `.github/workflows`. It buil
 
 ---
 
+## 🙏 Credits
+
+- 🤖 **[siteboon/claudecodeui (CloudCLI)](https://github.com/siteboon/claudecodeui)** by **Siteboon**: FoldPush's AI feature works with CloudCLI's **Agent API**. I read its source to learn the API (`POST /api/agent`, API-key auth, streamed events, provider list). No code was copied; FoldPush just talks to a CloudCLI server you run. CloudCLI is licensed **AGPL-3.0**.
+- 🔤 **Nunito** font by **Vernon Adams** and contributors (SIL Open Font License).
+
+---
+
 ## ⚖️ Licence note
 
-Written from scratch. **Tentako** and **OpenHub** (GPL-3.0) were used only as references for features and layout. Check licensing before distributing.
+Written from scratch. Check the licences of the projects credited above before distributing.
