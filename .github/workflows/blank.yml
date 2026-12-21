@@ -4,6 +4,11 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      debug:
+        description: "Also build the debug APK (only if the release build misbehaves)"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -42,28 +47,30 @@ jobs:
             echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
           fi
 
-      - name: Build release and debug APKs
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: gradle assembleRelease assembleDebug --no-daemon
-
-      - name: Collect APK
+      - name: Version
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          mkdir -p "$GITHUB_WORKSPACE/out/release" "$GITHUB_WORKSPACE/out/debug"
-          cp "$PROJECT_DIR"/app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/out/release/"
-          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/out/debug/"
-          ls -la "$GITHUB_WORKSPACE/out/release" "$GITHUB_WORKSPACE/out/debug"
+          echo "VERSION_NAME=2.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 100))" >> "$GITHUB_ENV"
 
-      # Smoothest build. Install this one.
+      - name: Build release APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Build debug APK (only when asked for)
+        if: ${{ inputs.debug }}
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle assembleDebug --no-daemon
+
+      # The file name carries the version: FoldPush-v<versionName>-code<versionCode>-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FoldPush-release-apk
-          path: out/release/*.apk
+          name: FoldPush-v${{ env.VERSION_NAME }}-code${{ env.VERSION_CODE }}-release
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      # Fallback with the same signing key, in case the minified build ever misbehaves.
       - uses: actions/upload-artifact@v4
+        if: ${{ inputs.debug }}
         with:
-          name: FoldPush-debug-apk
-          path: out/debug/*.apk
+          name: FoldPush-v${{ env.VERSION_NAME }}-code${{ env.VERSION_CODE }}-debug
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
