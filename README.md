@@ -2,8 +2,6 @@
 
 A GitHub client for Android, built with Kotlin, Jetpack Compose and Material 3. Its headline feature is uploading many files, ZIPs or whole folders as **one commit**, and it can also hand work to AI agents (Claude, Codex, Cursor, OpenCode) running on your own CloudCLI server.
 
-Package id: `com.krish.pushhub` (unchanged, so new builds install over old ones). Keep signing with `app/pushhub-release.jks`.
-
 ## Features
 
 **Upload**
