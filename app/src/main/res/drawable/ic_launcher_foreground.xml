@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Back panel of the folder -->
+    <path
+        android:fillColor="#99FFFFFF"
+        android:pathData="M37,38 H48 L52,43 H71 A4,4 0 0 1 75,47 V72 A4,4 0 0 1 71,76 H37 A4,4 0 0 1 33,72 V42 A4,4 0 0 1 37,38 Z" />
+    <!-- Green arrow rising out of the fold = push -->
+    <path
+        android:fillColor="#3FB950"
+        android:pathData="M54,22 L42,36 H49.5 V58 H58.5 V36 H66 Z" />
+    <!-- Front flap, folded over the arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33,54 L37,50 H71 L75,54 V72 A4,4 0 0 1 71,76 H37 A4,4 0 0 1 33,72 Z" />
+</vector>

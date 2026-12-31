@@ -101,7 +101,12 @@ The repository box takes `owner/name` (the server clones it) or a folder on the 
 
 Push this project to GitHub and run the workflow in `.github/workflows`. It builds:
 - ✅ a **minified release APK** (smooth, recommended)
-- 🧰 a **debug APK** with the same signing key, as a fallback
+- 🧰 a **debug APK** as a fallback
+
+Release APKs are unsigned unless signing credentials are configured. To sign them, store the
+keystore contents as base64 in the `PUSHHUB_KEYSTORE_BASE64` GitHub Actions secret and add
+`PUSHHUB_KEYSTORE_PASSWORD`, `PUSHHUB_KEY_ALIAS`, and `PUSHHUB_KEY_PASSWORD` as secrets.
+Never commit the keystore or its passwords.
 
 ### 🔑 Getting your GitHub token (classic)
 
