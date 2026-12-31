@@ -4,6 +4,38 @@ A **GitHub client for Android**, built with Kotlin, Jetpack Compose and Material
 
 ---
 
+## 📸 Screenshot
+
+<details>
+ <summary>Expand</summary>
+
+<br>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201017.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201021.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201036.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201048.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201053.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201057.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201102.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201106.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201111.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201124.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201138.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201143.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201148.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201155.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201214.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201226.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201313.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201320.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201329.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/FoldPush/b56c513187d6a768df1bad198637defbf96e58f4/Screenshot/Screenshot_20261231_201341.jpg" width="30%" />
+</p>
+
+</details>
+
 ## ✨ Features
 
 ### 📤 Upload
