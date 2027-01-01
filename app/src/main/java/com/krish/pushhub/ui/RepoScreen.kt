@@ -730,6 +730,8 @@ private fun FileScreen(vm: MainViewModel, repo: Repo, isTop: Boolean) {
         subtitle = repo.fullName,
         onBack = { if (dirty) discardDialog = true else vm.closeFile() },
         actions = {
+            var more by remember { mutableStateOf(false) }
+            val clip = androidx.compose.ui.platform.LocalClipboardManager.current
             if (isMarkdown && (f.text != null || isNew)) {
                 IconButton(onClick = { preview = !preview }) {
                     Icon(
@@ -738,45 +740,47 @@ private fun FileScreen(vm: MainViewModel, repo: Repo, isTop: Boolean) {
                     )
                 }
             }
-            if (!isNew) {
-                val marked = vm.isBookmarked(repo.fullName, f.path)
-                IconButton(onClick = { vm.toggleBookmark(repo.fullName, vm.branch, f.path) }) {
-                    Icon(
-                        if (marked) Icons.Filled.Star else Icons.Filled.StarBorder,
-                        contentDescription = if (marked) "Remove bookmark" else "Bookmark file",
-                    )
-                }
-                IconButton(onClick = { vm.navigate(Route.Blame(repo.fullName, vm.branch, f.path)) }) {
-                    Icon(Icons.Filled.Description, contentDescription = "Blame")
-                }
-                IconButton(onClick = { vm.navigate(Route.FileHistory(repo.fullName, f.path, vm.branch)) }) {
-                    Icon(Icons.Filled.History, contentDescription = "File history")
-                }
-            }
-            if (!isNew && f.text != null) {
-                TextButton(onClick = {
-                    vm.navigate(Route.Ai(repo.fullName, "Explain this file (${f.path}) and point out any bugs:\n\n" + f.text.take(6000)))
-                }) { Text("Ask AI") }
-            }
-            if (!isNew && f.text != null) {
-                val clip = androidx.compose.ui.platform.LocalClipboardManager.current
-                IconButton(onClick = {
-                    clip.setText(androidx.compose.ui.text.AnnotatedString(f.text))
-                    vm.toast("File copied")
-                }) { Icon(androidx.compose.material.icons.Icons.Filled.ContentCopy, contentDescription = "Copy file") }
-            }
             if (!isNew && !editing && f.text != null && canEdit) {
                 IconButton(onClick = { editing = true; preview = false }) {
                     Icon(Icons.Filled.Edit, contentDescription = "Edit")
                 }
             }
-            if (!isNew && canEdit) {
-                IconButton(onClick = { deleteDialog = true }, enabled = !vm.fileBusy) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Delete file")
-                }
-            }
             IconButton(onClick = { commitDialog = true }, enabled = dirty && !vm.fileBusy) {
                 Icon(Icons.Filled.Save, contentDescription = "Commit changes")
+            }
+            if (!isNew) {
+                Box {
+                    IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
+                    DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                        val marked = vm.isBookmarked(repo.fullName, f.path)
+                        DropdownMenuItem(
+                            text = { Text(if (marked) "Remove bookmark" else "Bookmark") },
+                            onClick = { more = false; vm.toggleBookmark(repo.fullName, vm.branch, f.path) },
+                        )
+                        DropdownMenuItem(text = { Text("Blame") }, onClick = { more = false; vm.navigate(Route.Blame(repo.fullName, vm.branch, f.path)) })
+                        DropdownMenuItem(text = { Text("History") }, onClick = { more = false; vm.navigate(Route.FileHistory(repo.fullName, f.path, vm.branch)) })
+                        if (f.text != null) {
+                            DropdownMenuItem(
+                                text = { Text("Ask AI") },
+                                onClick = {
+                                    more = false
+                                    vm.navigate(Route.Ai(repo.fullName, "Explain this file (${f.path}) and point out any bugs:\n\n" + f.text.take(6000)))
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Copy file") },
+                                onClick = {
+                                    more = false
+                                    clip.setText(androidx.compose.ui.text.AnnotatedString(f.text))
+                                    vm.toast("File copied")
+                                },
+                            )
+                        }
+                        if (canEdit) {
+                            DropdownMenuItem(text = { Text("Delete file") }, enabled = !vm.fileBusy, onClick = { more = false; deleteDialog = true })
+                        }
+                    }
+                }
             }
         },
     ) { pad ->

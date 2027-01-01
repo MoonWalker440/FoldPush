@@ -192,6 +192,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var downloading by mutableStateOf<Long?>(null)
         private set
 
+    /** 0..1 while a download runs, or -1 when the size isn't known. */
+    var downloadProgress by mutableStateOf(-1f)
+        private set
+
+    private fun reportProgress(done: Long, total: Long) {
+        downloadProgress = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else -1f
+    }
+
     // upload tab
     val staged = mutableStateListOf<Staged>()
     var commitMessage by mutableStateOf("Add files via FoldPush")
@@ -804,6 +812,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun deleteArtifact(repo: String, a: ArtifactItem) {
+        background({ api.deleteArtifact(repo, a.id) }) {
+            artifacts = artifacts.filter { it.id != a.id }
+            toast("Deleted ${a.name}")
+        }
+    }
+
     private data class Saved(val uri: Uri, val isApk: Boolean, val name: String)
 
     /** Downloads an Actions artifact; if it contains an APK, saves it to Downloads and offers to install. */
@@ -813,11 +828,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val ctx = getApplication<Application>()
+        downloadProgress = 0f
         launchLoading({ downloading = if (it) a.id else null }) {
             val saved = withContext(io) {
                 val zip = File(ctx.cacheDir, "artifact-${a.id}.zip")
                 try {
-                    api.download(a.downloadUrl, zip)
+                    api.download(a.downloadUrl, zip, a.size, ::reportProgress)
                     saveArtifact(ctx, a, zip)
                 } finally {
                     zip.delete()
@@ -830,11 +846,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Downloads a release asset to Downloads and, for an APK, opens the installer. */
     fun downloadReleaseAsset(repo: String, a: ReleaseAsset) {
         val ctx = getApplication<Application>()
+        downloadProgress = 0f
         launchLoading({ downloading = if (it) a.id else null }) {
             val saved = withContext(io) {
                 val tmp = File(ctx.cacheDir, "asset-${a.id}")
                 try {
-                    api.downloadAsset(repo, a.id, tmp)
+                    api.downloadAsset(repo, a.id, tmp, a.size, ::reportProgress)
                     val isApk = a.name.endsWith(".apk", ignoreCase = true)
                     val mime = if (isApk) "application/vnd.android.package-archive" else "application/octet-stream"
                     val uri = insertDownload(ctx, a.name, mime) { out -> tmp.inputStream().use { it.copyTo(out) } }

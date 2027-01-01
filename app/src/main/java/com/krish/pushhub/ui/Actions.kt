@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PlayArrow
@@ -242,6 +243,18 @@ fun RunDetailScreen(vm: MainViewModel, route: Route.RunDetail) {
         RunBundle(vm.api.getRun(route.repo, route.runId), vm.api.listJobs(route.repo, route.runId))
     }
     val uriHandler = LocalUriHandler.current
+    var deleteTarget by remember { mutableStateOf<com.krish.pushhub.data.ArtifactItem?>(null) }
+    deleteTarget?.let { t ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Delete artifact?") },
+            text = { Text("${t.name} (${humanSize(t.size)}) will be removed from GitHub. This can't be undone.") },
+            confirmButton = {
+                TextButton(onClick = { deleteTarget = null; vm.deleteArtifact(route.repo, t) }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
+        )
+    }
 
     LaunchedEffect(route.runId) {
         vm.loadArtifacts(route.repo, route.runId)
@@ -348,6 +361,7 @@ fun RunDetailScreen(vm: MainViewModel, route: Route.RunDetail) {
                         }
                     }
                     items(vm.artifacts, key = { "a${it.id}" }) { a ->
+                      Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(a.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -358,7 +372,10 @@ fun RunDetailScreen(vm: MainViewModel, route: Route.RunDetail) {
                                 )
                             }
                             if (vm.downloading == a.id) {
-                                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                                Text(
+                                    if (vm.downloadProgress >= 0f) "${(vm.downloadProgress * 100).toInt()}%" else "…",
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
                             } else {
                                 FilledTonalButton(
                                     onClick = { vm.downloadArtifact(a) },
@@ -369,7 +386,18 @@ fun RunDetailScreen(vm: MainViewModel, route: Route.RunDetail) {
                                     Text("Get")
                                 }
                             }
+                            IconButton(onClick = { deleteTarget = a }, enabled = vm.downloading == null) {
+                                Icon(Icons.Filled.Delete, contentDescription = "Delete artifact")
+                            }
                         }
+                        if (vm.downloading == a.id) {
+                            if (vm.downloadProgress >= 0f) {
+                                LinearProgressIndicator(progress = { vm.downloadProgress }, modifier = Modifier.fillMaxWidth())
+                            } else {
+                                LinearProgressIndicator(Modifier.fillMaxWidth())
+                            }
+                        }
+                      }
                     }
                     item {
                         Text(

@@ -136,6 +136,7 @@ private fun ReleaseCard(vm: MainViewModel, repo: String, r: Release, onLink: (St
                 if (notes) Markdown(r.body, repo = repo, breaks = false, onLink = onLink)
             }
             r.assets.forEach { a ->
+              Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(a.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
@@ -146,7 +147,10 @@ private fun ReleaseCard(vm: MainViewModel, repo: String, r: Release, onLink: (St
                         )
                     }
                     if (vm.downloading == a.id) {
-                        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                        Text(
+                            if (vm.downloadProgress >= 0f) "${(vm.downloadProgress * 100).toInt()}%" else "…",
+                            style = MaterialTheme.typography.labelLarge,
+                        )
                     } else {
                         FilledTonalButton(onClick = { vm.downloadReleaseAsset(repo, a) }) {
                             Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -155,6 +159,14 @@ private fun ReleaseCard(vm: MainViewModel, repo: String, r: Release, onLink: (St
                         }
                     }
                 }
+                if (vm.downloading == a.id) {
+                    if (vm.downloadProgress >= 0f) {
+                        androidx.compose.material3.LinearProgressIndicator(progress = { vm.downloadProgress }, modifier = Modifier.fillMaxWidth())
+                    } else {
+                        androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                    }
+                }
+              }
             }
         }
     }

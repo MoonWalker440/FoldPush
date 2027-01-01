@@ -44,6 +44,9 @@ android {
 
     buildTypes {
         debug {
+            if (hasReleaseSigningValues) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             // A debuggable build runs Compose noticeably slower. This one scrolls like a release build.
             isDebuggable = false
         }

@@ -437,14 +437,38 @@ class GitHubApi {
     }
 
     /** Streams [url] to [dest]. OkHttp drops the auth header when the download redirects to another host. */
-    fun download(url: String, dest: File) {
+    /** Copies [input] to [dest], reporting (bytesSoFar, totalOrMinus1) at most every 100 ms. */
+    private fun copyWithProgress(input: java.io.InputStream, dest: File, total: Long, onProgress: (Long, Long) -> Unit) {
+        dest.outputStream().use { output ->
+            val buf = ByteArray(32 * 1024)
+            var done = 0L
+            var last = 0L
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                output.write(buf, 0, n)
+                done += n
+                val now = System.currentTimeMillis()
+                if (now - last > 100) {
+                    last = now
+                    onProgress(done, total)
+                }
+            }
+            onProgress(done, total)
+        }
+    }
+
+    fun download(url: String, dest: File, expectedSize: Long = -1, onProgress: (Long, Long) -> Unit = { _, _ -> }) {
         client.newCall(request(url).get().build()).execute().use { resp ->
             if (!resp.isSuccessful) throw ApiException(resp.code, "Download failed (HTTP ${resp.code})")
             val body = resp.body ?: throw ApiException(resp.code, "Empty download")
-            body.byteStream().use { input ->
-                dest.outputStream().use { output -> input.copyTo(output) }
-            }
+            val total = body.contentLength().takeIf { it > 0 } ?: expectedSize
+            body.byteStream().use { input -> copyWithProgress(input, dest, total, onProgress) }
         }
+    }
+
+    fun deleteArtifact(repo: String, artifactId: Long) {
+        delete("/repos/$repo/actions/artifacts/$artifactId")
     }
 
     // ---- notifications ---------------------------------------------------
@@ -855,12 +879,13 @@ class GitHubApi {
     }
 
     /** Streams a release asset to [dest]. The API answers with a redirect to the file. */
-    fun downloadAsset(repo: String, assetId: Long, dest: File) {
+    fun downloadAsset(repo: String, assetId: Long, dest: File, expectedSize: Long = -1, onProgress: (Long, Long) -> Unit = { _, _ -> }) {
         val req = request("/repos/$repo/releases/assets/$assetId").header("Accept", "application/octet-stream").get().build()
         client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) throw ApiException(resp.code, "Download failed (HTTP ${resp.code})")
             val body = resp.body ?: throw ApiException(resp.code, "Empty download")
-            body.byteStream().use { input -> dest.outputStream().use { input.copyTo(it) } }
+            val total = body.contentLength().takeIf { it > 0 } ?: expectedSize
+            body.byteStream().use { input -> copyWithProgress(input, dest, total, onProgress) }
         }
     }
 
