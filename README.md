@@ -40,16 +40,34 @@ A **GitHub client for Android**, built with Kotlin, Jetpack Compose and Material
 
 ### 📤 Upload
 - 🗂️ **Multi-file, ZIP and folder** upload pushed as a **single commit**
+- 🎯 **Choose where it goes:** branch dropdown, folder browser (with **New folder here**) and a target-folder field
+- 📦 ZIPs are uploaded **as ZIP files** by default; turn on **Extract ZIPs** to unpack them
+- 👀 **Preview** every file and **untick** what you don't want, **rename** staged items
+- 📊 Live **progress and speed**; a failed push can be **retried** without re-sending finished files
+- 🖼️ **Shrink big photos**, or **pack everything into one ZIP**
+- 🌿 **Push to a new branch and open a pull request** in one step
+- 💾 **Upload presets** (branch, folder, options) you can save and reuse
 - 🚫 **Skip patterns** (`build/`, `*.log`, `node_modules/`) in Settings
-- 📲 **Share files** from any app straight into FoldPush
+- 📲 **Share files** from any app into FoldPush; set a **default repository** in Settings and shared files open its Upload tab
 - 🔒 Upload and edit are **hidden on repositories you can't push to**
+- 📏 Single files up to **30 MB**
+
+### 📁 Code
+- ✅ **Long-press to select** files or folders, then **Move / Rename** or **Delete** them in one commit
+- ⬇️ **Download the repo as a ZIP**, 🍴 **fork**, and **sync a fork** with upstream (repo ⋮ menu)
+- 🕵️ **Blame** view, ⭐ **bookmarks**, file history and restore
+- 📝 Markdown files switch between **rendered and raw**
+- ⋮ The file screen keeps **Preview, Edit and Save** on top; Bookmark, Blame, History, Ask AI, Copy and Delete live in the menu
 
 ### 🐙 GitHub
 - 🔔 **Inbox** with CI status icons (✅ green tick, ❌ red cross, ➖ grey dash), workflow and branch, plus an option to **ignore old notifications**
 - 🔀 **Issues and pull requests**: checks, update branch, ready for review, reviewers, delete branch after merge, reviews and merge methods
+- 🐞 **New issue** with templates, labels, assignees and milestone; **emoji reactions** on comments; unsent text is kept as a **draft**
 - 📦 **Releases**: create, attach files, download, install APK
 - 🌿 **Branches and tags**, commit view, compare, file history and restore
-- ⚙️ **Actions**: logs, re-run (failed jobs), variables
+- ⚙️ **Actions**: logs, re-run (failed jobs), variables, **run a workflow with its inputs**
+- 📥 **Artifacts**: download with a **progress bar**, install APKs, and **delete** artifacts you no longer need
+- 🔁 A **Re-run failed jobs** button on failed-build notifications
 - 👥 **Followers and following** of any profile, plus stargazers, watchers and forks
 - 📊 **Insights**, 🛡️ **security alerts**, 🔍 **code search**, in-repo file finder
 - 🧑‍💻 **Profile README** card (choose which repo in Settings) and contribution graph
@@ -61,6 +79,8 @@ Open it from **You → AI assistant**, or from a repo's menu → **Ask AI about 
 - 🧠 **Choose the AI:** Claude, Codex, Cursor or OpenCode
 - 🎯 **Choose the task:** Ask, Explain, Review, Edit code (new branch) or **Edit + PR** (opens a pull request)
 - ⚡ Answers **stream live**, and follow-up messages continue the same session
+- 🛠️ **Ask AI** on a failed job log ("why did this fail?") or on any file you are viewing
+- 💬 **Chat history survives restarts**
 
 ### 🎨 Look and feel
 - 🔤 **Nunito** font, larger text, text size up to **Extra large**
@@ -99,14 +119,22 @@ The repository box takes `owner/name` (the server clones it) or a folder on the 
 
 ## 🏗️ Building
 
-Push this project to GitHub and run the workflow in `.github/workflows`. It builds:
-- ✅ a **minified release APK** (smooth, recommended)
-- 🧰 a **debug APK** as a fallback
+Push this project to GitHub and run the workflow in `.github/workflows`. It builds one **minified release APK** (smooth, recommended) and uploads it as an artifact named `FoldPush-v<version>-release`. The version goes up with every run, so each build installs over the last one.
 
-Release APKs are unsigned unless signing credentials are configured. To sign them, store the
-keystore contents as base64 in the `PUSHHUB_KEYSTORE_BASE64` GitHub Actions secret and add
-`PUSHHUB_KEYSTORE_PASSWORD`, `PUSHHUB_KEY_ALIAS`, and `PUSHHUB_KEY_PASSWORD` as secrets.
-Never commit the keystore or its passwords.
+A debug APK is **not** built normally. It only appears if you start the workflow by hand and tick the **debug** box.
+
+### 🔑 Signing (so new builds install over old ones)
+
+Every build must be signed with the **same key**. The key is **not stored in the repository**. Add these four **Actions secrets** (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+|---|---|
+| `PUSHHUB_KEYSTORE_BASE64` | the keystore file encoded as base64 (one line) |
+| `PUSHHUB_KEYSTORE_PASSWORD` | the keystore password |
+| `PUSHHUB_KEY_ALIAS` | the key alias |
+| `PUSHHUB_KEY_PASSWORD` | the key password |
+
+The build stops with a clear message if any secret is missing. Stray spaces and line breaks in the secrets are ignored. Never commit the keystore or its passwords.
 
 ### 🔑 Getting your GitHub token (classic)
 
