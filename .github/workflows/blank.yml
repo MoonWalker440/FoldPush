@@ -66,8 +66,36 @@ jobs:
 
       - name: Prepare release signing key
         run: |
-          echo "$PUSHHUB_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pushhub-release.jks"
-          echo "PUSHHUB_KEYSTORE_FILE=$RUNNER_TEMP/pushhub-release.jks" >> "$GITHUB_ENV"
+          # Secrets pasted from a phone often carry a trailing space or line break: strip them.
+          clean() { printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
+          STOREPASS=$(clean "$PUSHHUB_KEYSTORE_PASSWORD")
+          KEYPASS=$(clean "$PUSHHUB_KEY_PASSWORD")
+          ALIAS=$(clean "$PUSHHUB_KEY_ALIAS")
+          printf '%s' "$PUSHHUB_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/pushhub-release.jks"
+          echo "Keystore size: $(stat -c %s "$RUNNER_TEMP/pushhub-release.jks") bytes"
+          if ! keytool -list -v -keystore "$RUNNER_TEMP/pushhub-release.jks" -storepass "$STOREPASS" > "$RUNNER_TEMP/ks.txt" 2>&1; then
+            cat "$RUNNER_TEMP/ks.txt"
+            echo "Could not open the keystore: the keystore secret is cut off or the store password is wrong." >&2
+            exit 1
+          fi
+          echo "Entries in keystore:"; grep -E "^Alias name:|SHA256:|Entry type:" "$RUNNER_TEMP/ks.txt" || true
+          if ! grep -qx "Alias name: $ALIAS" "$RUNNER_TEMP/ks.txt"; then
+            COUNT=$(grep -c "^Alias name:" "$RUNNER_TEMP/ks.txt")
+            if [ "$COUNT" = "1" ]; then
+              ALIAS=$(grep "^Alias name:" "$RUNNER_TEMP/ks.txt" | sed 's/^Alias name: //')
+              echo "Alias secret did not match; using the only key in the keystore."
+            else
+              echo "Alias secret matches none of the $COUNT keys in the keystore." >&2
+              exit 1
+            fi
+          fi
+          echo "::add-mask::$ALIAS"
+          {
+            echo "PUSHHUB_KEYSTORE_FILE=$RUNNER_TEMP/pushhub-release.jks"
+            echo "PUSHHUB_KEYSTORE_PASSWORD=$STOREPASS"
+            echo "PUSHHUB_KEY_PASSWORD=$KEYPASS"
+            echo "PUSHHUB_KEY_ALIAS=$ALIAS"
+          } >> "$GITHUB_ENV"
 
       - name: Build release APK
         working-directory: ${{ env.PROJECT_DIR }}
